@@ -18,7 +18,7 @@ public class KnifeMixin {
     private void nova$flip(CallbackInfo ci, @Local(argsOnly = true) PoseStack pose,
                            @Local(argsOnly = true) InteractionHand hand) {
         float p = Visuals.progress();
-        if (p < 0 || hand != InteractionHand.MAIN_HAND) return;
+        if (p < 0 || !Visuals.holdingSword() || hand != InteractionHand.MAIN_HAND) return;
         // 3 Phasen: Ausholen, schnelle Drehungen, Auffangen
         float open = smooth(p / 0.2f), spin = smooth((p - 0.15f) / 0.6f), catchIt = smooth((p - 0.75f) / 0.25f);
         float lift = (float) Math.sin(p * Math.PI);

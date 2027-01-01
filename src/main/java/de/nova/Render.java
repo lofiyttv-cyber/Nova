@@ -36,6 +36,18 @@ public final class Render {
 
         if (Nova.xray) outlines(mc);
 
+        if (Nova.activity) {
+            for (Activity.Visit v : Activity.VISITS.values()) {
+                double x = v.x() * 16, z = v.z() * 16;
+                box(new AABB(x, 63, z, x + 16, 63.2, z + 16), 0xFF3080FF);
+                long minutes = (System.currentTimeMillis() - v.time()) / 60000;
+                label(v.name() + ", vor " + minutes + " min", new Vec3(x + 8, 65, z + 8), 0xFF3080FF);
+            }
+        }
+
+        if (Nova.tunnels)
+            Tunnels.FOUND.values().forEach(list -> list.forEach(b -> box(b, 0xFFFF60C0)));
+
         // Erze nach Abstand sortiert, damit bei vielen Treffern die nahen sichtbar bleiben
         Vec3 here = mc.player.position();
         BlockEsp.FOUND.values().stream().flatMap(java.util.List::stream)

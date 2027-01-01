@@ -30,9 +30,12 @@ public class ClickGui extends Screen {
             new Module("  ESP: Items", () -> Nova.espItems, () -> Nova.espItems = !Nova.espItems))),
         new Panel("World", 150, List.of(
             new Module("Sus Chunk Finder", () -> Nova.susFinder, () -> Nova.susFinder = !Nova.susFinder),
+            new Module("Player Activity", () -> Nova.activity, () -> Nova.activity = !Nova.activity),
+            new Module("Tunnel-Finder", () -> Nova.tunnels, () -> Nova.tunnels = !Nova.tunnels),
             new Module("Player Finder", () -> Nova.playerFinder, () -> Nova.playerFinder = !Nova.playerFinder))),
         new Panel("Visuals", 280, List.of(
-            skin("Ninja", "ninja"), skin("Neon", "neon"), skin("Frost", "frost"),
+            skin("Roboter", "robot"), skin("Steingolem", "golem"), skin("Alien", "alien"),
+            skin("Kürbisritter", "pumpkin"), skin("Kristalldrache", "dragon"),
             new Module("Himmel wechseln", () -> Visuals.sky >= 0,
                 () -> Visuals.sky = Visuals.sky + 1 >= Visuals.SKIES.length ? -1 : Visuals.sky + 1),
             new Module("Messer-Flip (V)", () -> Visuals.progress() >= 0, Visuals::flip))));
@@ -55,15 +58,22 @@ public class ClickGui extends Screen {
         String key = Nova.freecamKey.getTranslatedKeyMessage().getString();
         g.text(font, binding ? "Taste für Freecam drücken (Esc = Abbrechen)" : "Freecam-Taste: " + key,
                 20, 12, 0xFFFFFFFF);
+        g.fillGradient(0, 0, width, height, 0x90100820, 0xC0000000);
+        g.text(font, "NOVA CLIENT", width - 80, height - 14, 0xFFB98CFF);
         for (Panel p : panels) {
-            g.fill(p.x, TOP, p.x + W, TOP + H, 0xFF8A2BE2);
-            g.text(font, p.title, p.x + 6, TOP + 5, 0xFFFFFFFF);
+            int bottom = TOP + H + p.modules.size() * H;
+            g.fill(p.x - 2, TOP - 2, p.x + W + 2, bottom + 2, 0x60B070FF);
+            g.fill(p.x, TOP, p.x + W, bottom, 0xF0141220);
+            g.fillGradient(p.x, TOP, p.x + W, TOP + H, 0xFF9B4DFF, 0xFF4A1E9E);
+            g.text(font, p.title.toUpperCase(), p.x + 6, TOP + 5, 0xFFFFFFFF);
             int y = TOP + H;
             for (Module m : p.modules) {
-                boolean hover = mouseX >= p.x && mouseX < p.x + W && mouseY >= y && mouseY < y + H;
-                g.fill(p.x, y, p.x + W, y + H, hover ? 0xE0404050 : 0xD0202028);
-                if (m.on.getAsBoolean()) g.fill(p.x, y, p.x + 2, y + H, 0xFF8A2BE2);
-                g.text(font, m.name, p.x + 6, y + 5, m.on.getAsBoolean() ? 0xFFFFFFFF : 0xFF909090);
+                boolean on = m.on.getAsBoolean();
+                if (mouseX >= p.x && mouseX < p.x + W && mouseY >= y && mouseY < y + H)
+                    g.fill(p.x, y, p.x + W, y + H, 0x30FFFFFF);
+                if (on) g.fillGradient(p.x, y, p.x + 3, y + H, 0xFFD0A0FF, 0xFF7A30E0);
+                g.text(font, m.name, p.x + 8, y + 5, on ? 0xFFFFFFFF : 0xFF8C88A0);
+                g.fill(p.x + W - 9, y + 7, p.x + W - 5, y + 11, on ? 0xFF50FFA0 : 0xFF454055);
                 y += H;
             }
         }

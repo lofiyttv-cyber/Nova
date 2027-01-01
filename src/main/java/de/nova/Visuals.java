@@ -17,7 +17,23 @@ public final class Visuals {
     private static long spinStart;
     private static final long DURATION = 1600;
 
+    public static boolean holdingSword() {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        return p != null && net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getKey(p.getMainHandItem().getItem()).getPath().endsWith("_sword");
+    }
+
+    private static boolean hadSword;
+
+    /** Beim Ziehen eines Schwerts automatisch flippen */
+    public static void tick() {
+        boolean sword = holdingSword();
+        if (sword && !hadSword) flip();
+        hadSword = sword;
+    }
+
     public static void flip() {
+        if (!holdingSword()) return;
         spinStart = Util.getMillis();
     }
 

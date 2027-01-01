@@ -15,6 +15,7 @@ import net.minecraft.world.effect.MobEffects;
 public class Nova implements ClientModInitializer {
     public static volatile boolean xray, freecam;
     public static KeyMapping freecamKey;
+    public static boolean activity, tunnels;
     public static boolean esp, espMobs = true, espItems, susFinder, playerFinder;
 
     private static ClientLevel lastLevel;
@@ -22,6 +23,9 @@ public class Nova implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(
+                context -> Figures.draw(net.minecraft.client.Minecraft.getInstance()));
+
         KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.novaclient.menu", InputConstants.Type.KEYSYM,
                 InputConstants.KEY_RSHIFT, KeyMapping.Category.MISC));
@@ -37,6 +41,7 @@ public class Nova implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (freecamKey.consumeClick()) toggleFreecam();
             while (knife.consumeClick()) Visuals.flip();
+            Visuals.tick();
             while (menu.consumeClick()) {
                 if (mc.gui.screen() == null) mc.gui.setScreen(new ClickGui());
             }
@@ -47,6 +52,8 @@ public class Nova implements ClientModInitializer {
                 SusFinder.clear();
                 PlayerFinder.clear();
                 BlockEsp.FOUND.clear();
+                Activity.VISITS.clear();
+                Tunnels.FOUND.clear();
             }
             if (mc.level == null || mc.player == null) return;
 
@@ -54,6 +61,8 @@ public class Nova implements ClientModInitializer {
             if (freecam) Freecam.tick(mc);
             if (susFinder) SusFinder.tick(mc);
             BlockEsp.tick(mc);
+            if (activity) Activity.tick(mc);
+            if (tunnels) Tunnels.tick(mc);
             if (playerFinder) PlayerFinder.tick(mc);
         });
 
