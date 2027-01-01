@@ -36,8 +36,9 @@ public class ClickGui extends Screen {
         new Panel("Visuals", 280, List.of(
             skin("Roboter", "robot"), skin("Steingolem", "golem"), skin("Alien", "alien"),
             skin("Kürbisritter", "pumpkin"), skin("Kristalldrache", "dragon"),
-            new Module("Himmel wechseln", () -> Visuals.sky >= 0,
-                () -> Visuals.sky = Visuals.sky + 1 >= Visuals.SKIES.length ? -1 : Visuals.sky + 1),
+            new Module("Custom Sky...", () -> Visuals.sky >= 0,
+                () -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new SkyMenu())),
+            new Module("Slow Mining", () -> Visuals.slowMining, () -> Visuals.slowMining = !Visuals.slowMining),
             new Module("Messer-Flip (V)", () -> Visuals.progress() >= 0, Visuals::flip))));
 
     private static Module skin(String label, String id) {

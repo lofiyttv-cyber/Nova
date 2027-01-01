@@ -52,6 +52,7 @@ public final class Render {
         Vec3 here = mc.player.position();
         BlockEsp.FOUND.values().stream().flatMap(java.util.List::stream)
                 .sorted(java.util.Comparator.comparingDouble(p -> here.distanceToSqr(p.getX(), p.getY(), p.getZ())))
+                .filter(p -> BlockEsp.matches(mc.level.getBlockState(p)))
                 .limit(600)
                 .forEach(p -> box(new AABB(p), color(mc.level.getBlockState(p))));
 

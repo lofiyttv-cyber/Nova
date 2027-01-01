@@ -13,10 +13,10 @@ public final class BlockEsp {
     public static final Map<Long, List<BlockPos>> FOUND = new HashMap<>();
     private static int cursor;
 
-    private static boolean matches(BlockState state) {
+    public static boolean matches(BlockState state) {
         String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
         if (Nova.xray && (id.endsWith("_ore") || id.equals("ancient_debris"))) return true;
-        return SELECTED.contains(id);
+        return SELECTED.contains(id) || SELECTED.contains(id.replaceFirst("^deepslate_", ""));
     }
 
     public static void tick(Minecraft mc) {

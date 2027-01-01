@@ -16,7 +16,7 @@ public final class SusFinder {
     public static final Map<Long, Hit> HITS = new HashMap<>();
 
     /** Höher = weniger Fehlalarme (Dörfer, Dungeons usw.) */
-    private static final int THRESHOLD = 10;
+    private static final int THRESHOLD = 14;
     private static int cursor;
 
     public static void clear() {
@@ -53,8 +53,24 @@ public final class SusFinder {
         };
     }
 
+    private static boolean structure(BlockState state) {
+        String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        return switch (id) {
+            case "bell", "trial_spawner", "vault", "reinforced_deepslate", "sculk_shrieker",
+                 "end_portal_frame", "purpur_block", "spawner", "cobweb" -> true;
+            default -> false;
+        };
+    }
+
     private static void scan(Minecraft mc, int cx, int cz) {
         if (!(mc.level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false) instanceof LevelChunk chunk)) return;
+        // Chunks mit natürlichen Bauwerken (Dorf, Trial Chamber, Ancient City usw.) überspringen
+        for (LevelChunkSection section : chunk.getSections()) {
+            if (!section.hasOnlyAir() && section.maybeHas(SusFinder::structure)) {
+                HITS.remove(((long) cx << 32) | (cz & 0xFFFFFFFFL));
+                return;
+            }
+        }
         Map<String, Integer> counts = new HashMap<>();
         int score = 0;
         for (LevelChunkSection section : chunk.getSections()) {
