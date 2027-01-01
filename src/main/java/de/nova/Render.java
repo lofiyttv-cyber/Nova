@@ -1,6 +1,9 @@
 package de.nova;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
@@ -19,17 +22,26 @@ public final class Render {
             for (Entity e : mc.level.entitiesForRendering()) {
                 if (e == mc.player) continue;
                 if (e instanceof Player) box(e.getBoundingBox(), 0xFFFF3030);
-                else if (Nova.espMobs && e instanceof Mob) box(e.getBoundingBox(), 0xFF30FF60);
-                else if (Nova.espItems && e instanceof ItemEntity) box(e.getBoundingBox(), 0xFFFFE030);
+                else if (e instanceof ItemEntity item) {
+                    String id = BuiltInRegistries.ITEM.getKey(item.getItem().getItem()).getPath();
+                    if (Search.ITEMS.isEmpty() ? Nova.espItems : Search.ITEMS.contains(id))
+                        box(e.getBoundingBox(), 0xFFFFE030);
+                } else {
+                    String id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+                    if (Search.MOBS.isEmpty() ? Nova.espMobs && e instanceof Mob : Search.MOBS.contains(id))
+                        box(e.getBoundingBox(), 0xFF30FF60);
+                }
             }
         }
 
-        if (!BlockEsp.SELECTED.isEmpty()) {
-            int count = 0;
-            for (var list : BlockEsp.FOUND.values())
-                for (var pos : list)
-                    if (count++ < 600) box(new AABB(pos), 0xFF00E0FF);
-        }
+        if (Nova.xray) outlines(mc);
+
+        // Erze nach Abstand sortiert, damit bei vielen Treffern die nahen sichtbar bleiben
+        Vec3 here = mc.player.position();
+        BlockEsp.FOUND.values().stream().flatMap(java.util.List::stream)
+                .sorted(java.util.Comparator.comparingDouble(p -> here.distanceToSqr(p.getX(), p.getY(), p.getZ())))
+                .limit(600)
+                .forEach(p -> box(new AABB(p), color(mc.level.getBlockState(p))));
 
         if (Nova.playerFinder) {
             // Startpunkt der Tracer: knapp vor der Kamera
@@ -53,6 +65,28 @@ public final class Render {
                 label("SUS " + h.score() + ": " + h.reason(), new Vec3(x + 8, 66, z + 8), 0xFFFF8800);
             }
         }
+    }
+
+    /** Dünne Umrandung für normale Blöcke in der Nähe */
+    private static void outlines(Minecraft mc) {
+        BlockPos center = mc.player.blockPosition();
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-4, -3, -4), center.offset(4, 4, 4))) {
+            BlockState state = mc.level.getBlockState(p);
+            if (state.isAir() || Xray.visible(state.getBlock())) continue;
+            Gizmos.cuboid(new AABB(p), GizmoStyle.stroke(0x50FFFFFF, 1f)).setAlwaysOnTop();
+        }
+    }
+
+    private static int color(BlockState state) {
+        String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (id.contains("diamond")) return 0xFF30F0FF;
+        if (id.contains("emerald")) return 0xFF20FF60;
+        if (id.contains("gold")) return 0xFFFFD000;
+        if (id.contains("redstone")) return 0xFFFF2020;
+        if (id.contains("lapis")) return 0xFF3060FF;
+        if (id.contains("iron")) return 0xFFE0B090;
+        if (id.equals("ancient_debris")) return 0xFFB0603A;
+        return 0xFFFFFFFF;
     }
 
     private static void box(AABB box, int color) {

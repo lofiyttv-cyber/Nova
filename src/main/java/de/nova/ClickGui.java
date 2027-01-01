@@ -24,18 +24,25 @@ public class ClickGui extends Screen {
             new Module("  Freecam-Taste", () -> binding, () -> binding = true),
             new Module("ESP", () -> Nova.esp, () -> Nova.esp = !Nova.esp),
             new Module("  ESP: Mobs", () -> Nova.espMobs, () -> Nova.espMobs = !Nova.espMobs),
-            new Module("  ESP: Blöcke...", () -> !BlockEsp.SELECTED.isEmpty(),
-                () -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new BlockMenu())),
+            new Module("  Blöcke suchen", () -> !BlockEsp.SELECTED.isEmpty(), () -> open(Search.blocks())),
+            new Module("  Mobs suchen", () -> !Search.MOBS.isEmpty(), () -> open(Search.mobs())),
+            new Module("  Items suchen", () -> !Search.ITEMS.isEmpty(), () -> open(Search.items())),
             new Module("  ESP: Items", () -> Nova.espItems, () -> Nova.espItems = !Nova.espItems))),
         new Panel("World", 150, List.of(
             new Module("Sus Chunk Finder", () -> Nova.susFinder, () -> Nova.susFinder = !Nova.susFinder),
             new Module("Player Finder", () -> Nova.playerFinder, () -> Nova.playerFinder = !Nova.playerFinder))),
         new Panel("Visuals", 280, List.of(
             skin("Ninja", "ninja"), skin("Neon", "neon"), skin("Frost", "frost"),
+            new Module("Himmel wechseln", () -> Visuals.sky >= 0,
+                () -> Visuals.sky = Visuals.sky + 1 >= Visuals.SKIES.length ? -1 : Visuals.sky + 1),
             new Module("Messer-Flip (V)", () -> Visuals.progress() >= 0, Visuals::flip))));
 
     private static Module skin(String label, String id) {
         return new Module("Skin: " + label, () -> Visuals.skin.equals(id), () -> Visuals.toggleSkin(id));
+    }
+
+    private static void open(Screen screen) {
+        net.minecraft.client.Minecraft.getInstance().gui.setScreen(screen);
     }
 
     public ClickGui() {
@@ -44,6 +51,7 @@ public class ClickGui extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        g.text(font, "Himmel: " + (Visuals.sky < 0 ? "Normal" : Visuals.SKY_NAMES[Visuals.sky]), 280, 12, 0xFFFFFFFF);
         String key = Nova.freecamKey.getTranslatedKeyMessage().getString();
         g.text(font, binding ? "Taste für Freecam drücken (Esc = Abbrechen)" : "Freecam-Taste: " + key,
                 20, 12, 0xFFFFFFFF);

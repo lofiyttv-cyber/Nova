@@ -19,12 +19,19 @@ public class KnifeMixin {
                            @Local(argsOnly = true) InteractionHand hand) {
         float p = Visuals.progress();
         if (p < 0 || hand != InteractionHand.MAIN_HAND) return;
-        float ease = p * p * (3 - 2 * p);
+        // 3 Phasen: Ausholen, schnelle Drehungen, Auffangen
+        float open = smooth(p / 0.2f), spin = smooth((p - 0.15f) / 0.6f), catchIt = smooth((p - 0.75f) / 0.25f);
         float lift = (float) Math.sin(p * Math.PI);
-        // um den Griffpunkt drehen (Rechtshänder-Position)
-        pose.translate(0.56f, -0.52f + lift * 0.15f, -0.72f);
-        pose.mulPose(Axis.ZP.rotationDegrees(ease * 720f));
-        pose.mulPose(Axis.YP.rotationDegrees(lift * 60f));
+        float wobble = (float) Math.sin(catchIt * Math.PI * 3) * (1 - catchIt) * 25f;
+        pose.translate(0.56f - lift * 0.18f, -0.52f + lift * 0.22f, -0.72f);
+        pose.mulPose(Axis.YP.rotationDegrees(lift * 45f));
+        pose.mulPose(Axis.ZP.rotationDegrees(-40f * open * (1 - spin) + spin * 1080f + wobble));
+        pose.mulPose(Axis.XP.rotationDegrees((float) Math.sin(spin * Math.PI * 2) * 35f));
         pose.translate(-0.56f, 0.52f, 0.72f);
+    }
+
+    private static float smooth(float t) {
+        t = Math.max(0f, Math.min(1f, t));
+        return t * t * (3 - 2 * t);
     }
 }

@@ -5,8 +5,17 @@ import net.minecraft.util.Util;
 public final class Visuals {
     /** "" = eigener Original-Skin */
     public static String skin = "";
+    /** -1 = normaler Himmel; sonst {Himmel, Horizont, Sterne in %} */
+    public static int sky = -1;
+    public static final String[] SKY_NAMES = {"Galaxie", "Sonnenuntergang", "Aurora", "Blutmond", "Bonbon",
+            "Ozean", "Toxisch", "Mitternacht", "Gold", "Lavendel"};
+    public static final int[][] SKIES = {
+            {0x12062E, 0x3B1B6B, 100}, {0x5A4FA0, 0xFF8A4C, 10}, {0x04212B, 0x1FD69A, 80},
+            {0x1A0205, 0x8C1016, 60}, {0x8FD3FF, 0xFFB3DE, 0}, {0x0A4C8C, 0x4FD6E8, 0},
+            {0x18300A, 0x9BFF2E, 20}, {0x02030A, 0x0B1230, 100}, {0xC98A1E, 0xFFE39A, 0},
+            {0x6A55C2, 0xD9C2FF, 30}};
     private static long spinStart;
-    private static final long DURATION = 900;
+    private static final long DURATION = 1600;
 
     public static void flip() {
         spinStart = Util.getMillis();

@@ -16,7 +16,7 @@ public final class SusFinder {
     public static final Map<Long, Hit> HITS = new HashMap<>();
 
     /** Höher = weniger Fehlalarme (Dörfer, Dungeons usw.) */
-    private static final int THRESHOLD = 12;
+    private static final int THRESHOLD = 10;
     private static int cursor;
 
     public static void clear() {
@@ -25,13 +25,12 @@ public final class SusFinder {
     }
 
     public static void tick(Minecraft mc) {
-        int r = mc.options.getEffectiveRenderDistance();
-        int size = r * 2 + 1;
-        // 4 Chunks pro Tick, damit es nicht laggt
-        for (int i = 0; i < 4; i++, cursor++) {
-            int index = Math.floorMod(cursor, size * size);
-            scan(mc, (mc.player.getBlockX() >> 4) + index % size - r,
-                     (mc.player.getBlockZ() >> 4) + index / size - r);
+        var order = Scan.offsets(mc.options.getEffectiveRenderDistance());
+        int px = mc.player.getBlockX() >> 4, pz = mc.player.getBlockZ() >> 4;
+        long end = System.nanoTime() + 2_000_000; // höchstens 2 ms pro Tick
+        for (int i = 0; i < order.size() && System.nanoTime() < end; i++, cursor++) {
+            int[] o = order.get(Math.floorMod(cursor, order.size()));
+            scan(mc, px + o[0], pz + o[1]);
         }
     }
 
