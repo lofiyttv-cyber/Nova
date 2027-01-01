@@ -24,6 +24,13 @@ public final class Render {
             }
         }
 
+        if (!BlockEsp.SELECTED.isEmpty()) {
+            int count = 0;
+            for (var list : BlockEsp.FOUND.values())
+                for (var pos : list)
+                    if (count++ < 600) box(new AABB(pos), 0xFF00E0FF);
+        }
+
         if (Nova.playerFinder) {
             // Startpunkt der Tracer: knapp vor der Kamera
             Vec3 start = Nova.freecam

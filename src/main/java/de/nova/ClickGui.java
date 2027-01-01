@@ -13,14 +13,19 @@ public class ClickGui extends Screen {
     private record Module(String name, BooleanSupplier on, Runnable toggle) {}
     private record Panel(String title, int x, List<Module> modules) {}
 
+    private boolean binding;
+
     private static final int W = 120, H = 18, TOP = 30;
 
     private final List<Panel> panels = List.of(
         new Panel("Render", 20, List.of(
             new Module("X-Ray", () -> Nova.xray, Nova::toggleXray),
             new Module("Freecam", () -> Nova.freecam, Nova::toggleFreecam),
+            new Module("  Freecam-Taste", () -> binding, () -> binding = true),
             new Module("ESP", () -> Nova.esp, () -> Nova.esp = !Nova.esp),
             new Module("  ESP: Mobs", () -> Nova.espMobs, () -> Nova.espMobs = !Nova.espMobs),
+            new Module("  ESP: Blöcke...", () -> !BlockEsp.SELECTED.isEmpty(),
+                () -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new BlockMenu())),
             new Module("  ESP: Items", () -> Nova.espItems, () -> Nova.espItems = !Nova.espItems))),
         new Panel("World", 150, List.of(
             new Module("Sus Chunk Finder", () -> Nova.susFinder, () -> Nova.susFinder = !Nova.susFinder),
@@ -39,6 +44,9 @@ public class ClickGui extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        String key = Nova.freecamKey.getTranslatedKeyMessage().getString();
+        g.text(font, binding ? "Taste für Freecam drücken (Esc = Abbrechen)" : "Freecam-Taste: " + key,
+                20, 12, 0xFFFFFFFF);
         for (Panel p : panels) {
             g.fill(p.x, TOP, p.x + W, TOP + H, 0xFF8A2BE2);
             g.text(font, p.title, p.x + 6, TOP + 5, 0xFFFFFFFF);
@@ -72,6 +80,15 @@ public class ClickGui extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (binding) {
+            binding = false;
+            if (event.key() != InputConstants.KEY_ESCAPE) {
+                Nova.freecamKey.setKey(InputConstants.getKey(event));
+                net.minecraft.client.KeyMapping.resetMapping();
+                minecraft.options.save();
+            }
+            return true;
+        }
         if (event.key() == InputConstants.KEY_RSHIFT) {
             onClose();
             return true;
