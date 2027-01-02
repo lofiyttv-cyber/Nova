@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "de.nova.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["BlockMixin", "RenderShapeMixin", "VisGraphMixin", "CameraMixin", "EntityTurnMixin", "KeyboardInputMixin", "HidePlayerMixin", "SkyMixin", "SwingMixin", "KnifeMixin"],
-  "injectors": { "defaultRequire": 1 }
-}
